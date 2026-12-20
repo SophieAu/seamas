@@ -2,15 +2,19 @@
 
 A small CMS for my Astro sites. It adds an editor at `/admin` with a live preview, and keeps content as markdown files. The spec is `~/dev/seamas.md`.
 
-Right now only local mode exists: while a site runs `astro dev`, Seamas reads and writes the site's files directly, with no sign-in and no git.
+Local mode: while a site runs `astro dev`, Seamas reads and writes the site's files directly, with no sign-in and no git.
+
+On the built site, `/admin` and `/admin/api/*` are on-demand routes behind a Clerk sign-in, which needs the site's adapter (e.g. `@astrojs/netlify`) and the `PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` env vars. Seamas adds Clerk's middleware for its own routes only and loads Clerk in the browser on `/admin` only, so the site's public pages never load it.
+
+Build without the secret key, e.g. `"build": "env -u CLERK_SECRET_KEY astro build"`: Astro writes every private env var it sees at build time into the server code, and Clerk's code would get the key baked in. The functions still get it at runtime, where Clerk reads it from `process.env`. On Netlify, the secrets scan fails the build if this is missing. Reading and saving content online (through GitHub) and the preview aren't built yet.
 
 ## Using it in a site
 
-1. Install it as a git dependency (or `pnpm link ../seamas` while working on it), plus `@astrojs/svelte` and `zod`.
+1. Install it from GitHub, `"seamas": "git+https://github.com/SophieAu/seamas.git"` (or `pnpm link ../seamas` while working on it), plus `@astrojs/svelte` and `zod`. There's no build step: Astro compiles Seamas's source from `node_modules`.
 2. Add both integrations in `astro.config.mjs`: `integrations: [svelte(), seamas()]`.
 3. Move the content schemas into a plain `schemas.ts` that imports from `zod`, so `content.config.ts` and `cms.config.ts` can share them.
 4. Write a `cms.config.ts` at the site root with `defineConfig` from `seamas/config` (not `seamas`, which holds the server-side integration): the site's name, `mediaDir` and `publicPath`, and its collections.
-5. Split each previewable page into a loader page and a view component, plus a props function that both the page and the preview call. See `test-site/` for all of this.
+5. Split each previewable page into a loader page and a view component, plus a props function that both the page and the preview call. See the test site (`~/dev/seamas-test-site`, its own repo) for all of this.
 
 ### Collections
 

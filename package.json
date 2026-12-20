@@ -6,6 +6,7 @@
     "./config": "./src/defineConfig.ts"
   },
   "dependencies": {
+    "@clerk/astro": "^4.2.1",
     "yaml": "^2.9.1"
   },
   "peerDependencies": {

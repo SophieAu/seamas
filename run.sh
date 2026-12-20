@@ -4,6 +4,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+TEST_SITE=../seamas-test-site
+
 source "$HOME/.nvm/nvm.sh" >/dev/null
 nvm use >/dev/null
 
@@ -18,15 +20,15 @@ EOF
 }
 
 check() {
-  pnpm exec biome check src test-site/src test-site/cms.config.ts
+  pnpm exec biome check src "$TEST_SITE/src" "$TEST_SITE/cms.config.ts"
   pnpm exec astro check
-  pnpm --dir test-site exec astro check
+  pnpm --dir "$TEST_SITE" exec astro check
 }
 
 case "${1:-}" in
-  dev) pnpm --dir test-site exec astro dev ;;
+  dev) pnpm --dir "$TEST_SITE" exec astro dev ;;
   test) pnpm exec vitest run ;;
   check) check ;;
-  format) pnpm exec biome check --write src test-site/src test-site/cms.config.ts ;;
+  format) pnpm exec biome check --write src "$TEST_SITE/src" "$TEST_SITE/cms.config.ts" ;;
   *) usage ;;
 esac

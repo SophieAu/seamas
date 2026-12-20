@@ -1,4 +1,4 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "exclude": ["node_modules", "test-site"]
+  "exclude": ["node_modules"]
 }

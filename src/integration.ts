@@ -17,10 +17,14 @@ const routes = [
   { pattern: config.adminPath, entrypoint: './routes/admin.astro' },
   { pattern: config.apiPaths.entries, entrypoint: './routes/api/entries.ts' },
   { pattern: config.apiPaths.entry, entrypoint: './routes/api/entry.ts' },
-  { pattern: config.apiPaths.preview, entrypoint: './routes/preview.astro' },
   { pattern: config.apiPaths.media, entrypoint: './routes/api/media.ts' },
   { pattern: config.apiPaths.recent, entrypoint: './routes/api/recent.ts' },
   { pattern: config.apiPaths.references, entrypoint: './routes/api/references.ts' },
+];
+
+// The preview page imports views through the dev server, so it only exists in local mode for now.
+const localModeRoutes = [
+  { pattern: config.apiPaths.preview, entrypoint: './routes/preview.astro' },
 ];
 
 export const seamas = (): AstroIntegration => {
@@ -29,8 +33,15 @@ export const seamas = (): AstroIntegration => {
   return {
     name: 'seamas',
     hooks: {
-      'astro:config:setup': ({ command, config: astroConfig, injectRoute, updateConfig }) => {
-        if (command !== 'dev') return;
+      'astro:config:setup': ({
+        command,
+        config: astroConfig,
+        injectRoute,
+        updateConfig,
+        addMiddleware,
+      }) => {
+        if (command !== 'dev' && command !== 'build') return;
+        const isLocalMode = command === 'dev';
 
         const siteRoot = fileURLToPath(astroConfig.root);
         const configPath = fileURLToPath(new URL(config.configFile, astroConfig.root));
@@ -82,13 +93,18 @@ export const seamas = (): AstroIntegration => {
             ],
           },
         });
-        for (const route of routes) {
+        for (const route of isLocalMode ? [...routes, ...localModeRoutes] : routes) {
           injectRoute({
             pattern: route.pattern,
             entrypoint: new URL(route.entrypoint, import.meta.url),
             prerender: false,
           });
         }
+        if (!isLocalMode)
+          addMiddleware({
+            entrypoint: new URL('./authMiddleware.ts', import.meta.url),
+            order: 'pre',
+          });
       },
       'astro:server:setup': ({ server }) => {
         devServer = server;

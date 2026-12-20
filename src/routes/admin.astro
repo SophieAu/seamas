@@ -1,6 +1,9 @@
 ---
 import AdminApp from '../admin/AdminApp.svelte';
+import { isSignedIn } from '../auth';
 import { strings } from '../strings';
+
+if (!isSignedIn(Astro.locals)) return Astro.locals.auth().redirectToSignIn();
 ---
 
 <!doctype html>
@@ -15,6 +18,14 @@ import { strings } from '../strings';
     <AdminApp client:only="svelte" />
   </body>
 </html>
+
+<script>
+  // Clerk keeps the sign-in session fresh in the browser. It's loaded here only, not through
+  // Clerk's integration, which would add it to every page of the site.
+  if (!import.meta.env.DEV) {
+    import('@clerk/astro/internal').then(({ runInjectionScript }) => runInjectionScript());
+  }
+</script>
 
 <style is:global>
   :root {

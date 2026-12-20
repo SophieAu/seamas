@@ -1,3 +1,5 @@
+/// <reference types="@clerk/astro/env" />
+
 declare module 'virtual:seamas/config' {
   export const cmsConfig: import('./types').SeamasConfig;
   export const siteRoot: string;
