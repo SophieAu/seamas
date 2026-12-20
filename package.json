@@ -6,7 +6,7 @@
     "./config": "./src/defineConfig.ts"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/markdown-remark": "^7.4.0",
     "@clerk/astro":"^4.2.1",
     "yaml": "^2.9.1"
   },

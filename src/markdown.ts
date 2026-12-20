@@ -1,4 +1,4 @@
-import { satteri } from '@astrojs/markdown-satteri';
+import { unified } from '@astrojs/markdown-remark';
 import type { MarkdownRenderer } from 'astro/markdown';
 
 // The integration and the API routes run in the same dev server process but load separate
@@ -14,10 +14,11 @@ export const storeMarkdownRenderer = (renderer: MarkdownRenderer) => {
 };
 
 // Online, the integration doesn't run inside the function, so there's no site renderer to hand
-// over: Astro's default one is made here instead, which ignores the site's markdown settings.
+// over. Astro's `unified` renderer is made here instead: plain JavaScript, unlike the default
+// `satteri`, whose native binary doesn't make it into the bundled function.
 const markdownRenderer = () => {
   if (!import.meta.env.DEV) {
-    defaultRenderer ??= satteri().createRenderer({});
+    defaultRenderer ??= unified().createRenderer({});
     return defaultRenderer;
   }
   const renderer = (globalThis as GlobalWithRenderer)[RENDERER_KEY];

@@ -72,7 +72,7 @@ Seamas uses these, each in one place. An update to the package can break them, s
 
 - **Vite's `runnerImport`** (marked experimental), in `src/integration.ts`: loads `cms.config.ts` to find the preview views, in `astro dev` and in a build.
 - **Clerk's `@clerk/astro/internal`** (an internal entry point), in `src/routes/admin.astro`: `runInjectionScript` loads Clerk in the browser on `/admin` only. Clerk's documented integration would load it on every page of the site.
-- **`satteri().createRenderer()`** from `@astrojs/markdown-satteri`, in `src/markdown.ts`: `satteri()` is public, but `createRenderer` is normally called by Astro itself. Online, Seamas calls it to render markdown bodies in the preview, because the site's own renderer only exists while Astro runs. So the online preview uses Astro's default markdown settings, ignores any `markdown` options in the site's `astro.config`, and may leave code blocks without syntax highlighting.
+- **`unified().createRenderer()`** from `@astrojs/markdown-remark`, in `src/markdown.ts`: `unified()` is public, but `createRenderer` is normally called by Astro itself. Online, Seamas calls it to render markdown bodies in the preview, because the site's own renderer only exists while Astro runs. It's Astro's `unified` renderer, not the default `satteri`: satteri is a native binary that doesn't make it into the bundled function. So the online preview can render markdown slightly differently from the live site, ignores any `markdown` options in the site's `astro.config`, and may leave code blocks without syntax highlighting.
 
 ## Working on it
 
