@@ -4,7 +4,7 @@ A small CMS for my Astro sites. It adds an editor at `/admin` with a live previe
 
 Local mode: while a site runs `astro dev`, Seamas reads and writes the site's files directly, with no sign-in and no git.
 
-On the built site, `/admin` and `/admin/api/*` are on-demand routes behind a Clerk sign-in, and content is read from and saved to the site's GitHub repo through a GitHub App. Seamas adds Clerk's middleware for its own routes only and loads Clerk in the browser on `/admin` only, so the site's public pages never load it. Setup: see "Putting a site online" below. The preview isn't online yet.
+On the built site, `/admin` and `/admin/api/*` are on-demand routes behind a Clerk sign-in, and content is read from and saved to the site's GitHub repo through a GitHub App. Seamas adds Clerk's middleware for its own routes only and loads Clerk in the browser on `/admin` only, so the site's public pages never load it. The sidebar has a Sign out button, online only. Setup: see "Putting a site online" below. The preview isn't online yet.
 
 ## Using it in a site
 

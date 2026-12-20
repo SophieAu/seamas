@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { config } from '../config';
   import { strings } from '../strings';
   import type { Collection, Screen, SeamasConfig } from '../types';
 
@@ -25,6 +26,12 @@
 
   const isCurrent = (key: string) =>
     'collection' in currentScreen && currentScreen.collection === key;
+
+  // Clerk only runs on the built site, so it's loaded here only once someone signs out.
+  const signOut = async () => {
+    const clerk = (await import('@clerk/astro/client')).$clerkStore.get();
+    await clerk?.signOut({ redirectUrl: config.adminPath });
+  };
 </script>
 
 {#snippet collectionLinks(entries: [string, Collection][])}
@@ -64,6 +71,9 @@
   {#if settingsCollections.length}
     <h2>{strings.sidebar.settings}</h2>
     {@render collectionLinks(settingsCollections)}
+  {/if}
+  {#if !import.meta.env.DEV}
+    <button type="button" class="section" onclick={signOut}>{strings.sidebar.signOut}</button>
   {/if}
 </nav>
 

@@ -7,6 +7,7 @@ export const strings = {
     site: 'Site',
     media: 'Media',
     settings: 'Settings',
+    signOut: 'Sign out',
   },
   media: {
     upload: 'Upload an image',
