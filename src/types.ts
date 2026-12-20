@@ -34,10 +34,19 @@ export interface ListCollection {
 
 export type Collection = SingletonCollection | ListCollection;
 
+export interface GitHubConfig {
+  // `owner/name`
+  repo: string;
+  // The production branch that Publish merges into.
+  branch: string;
+}
+
 export interface SeamasConfig {
   name: string;
   mediaDir: string;
   publicPath: string;
+  // Only needed on the built site; local mode works on the site's files.
+  github?: GitHubConfig;
   collections: Record<string, Collection>;
 }
 

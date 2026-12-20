@@ -4,9 +4,7 @@ A small CMS for my Astro sites. It adds an editor at `/admin` with a live previe
 
 Local mode: while a site runs `astro dev`, Seamas reads and writes the site's files directly, with no sign-in and no git.
 
-On the built site, `/admin` and `/admin/api/*` are on-demand routes behind a Clerk sign-in, which needs the site's adapter (e.g. `@astrojs/netlify`) and the `PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` env vars. Seamas adds Clerk's middleware for its own routes only and loads Clerk in the browser on `/admin` only, so the site's public pages never load it.
-
-Build without the secret key, e.g. `"build": "env -u CLERK_SECRET_KEY astro build"`: Astro writes every private env var it sees at build time into the server code, and Clerk's code would get the key baked in. The functions still get it at runtime, where Clerk reads it from `process.env`. On Netlify, the secrets scan fails the build if this is missing. Reading and saving content online (through GitHub) and the preview aren't built yet.
+On the built site, `/admin` and `/admin/api/*` are on-demand routes behind a Clerk sign-in, and content is read from and saved to the site's GitHub repo through a GitHub App. Seamas adds Clerk's middleware for its own routes only and loads Clerk in the browser on `/admin` only, so the site's public pages never load it. Setup: see "Putting a site online" below. The preview isn't online yet.
 
 ## Using it in a site
 
@@ -15,6 +13,40 @@ Build without the secret key, e.g. `"build": "env -u CLERK_SECRET_KEY astro buil
 3. Move the content schemas into a plain `schemas.ts` that imports from `zod`, so `content.config.ts` and `cms.config.ts` can share them.
 4. Write a `cms.config.ts` at the site root with `defineConfig` from `seamas/config` (not `seamas`, which holds the server-side integration): the site's name, `mediaDir` and `publicPath`, and its collections.
 5. Split each previewable page into a loader page and a view component, plus a props function that both the page and the preview call. See the test site (`~/dev/seamas-test-site`, its own repo) for all of this.
+
+## Putting a site online
+
+Do these once per site. The GitHub App part (step 2) is done only once for all sites; after that, each new site just gets it installed (step 3).
+
+1. **Clerk** (clerk.com):
+   1. Create an application for the site.
+   2. Sign-in options: **Email** only, with a one-time code. Turn everything else off (Google, phone, password, …).
+   3. In the restrictions settings, set sign-ups to **restricted** so nobody can create an account, and add the editors' emails to the allowlist (or invite them).
+   4. Under API keys, copy the **publishable key** and the **secret key**.
+2. **GitHub App**, once for all sites (GitHub → Settings → Developer settings → GitHub Apps → New GitHub App):
+   1. Name: e.g. "Seamas" (it has to be unique on GitHub). Homepage URL: anything, e.g. the Seamas repo.
+   2. Webhooks: untick **Active**.
+   3. Repository permissions: **Contents → Read and write**. Leave everything else at "No access" (GitHub may add Metadata: read-only by itself).
+   4. Where it can be installed: **Only on this account**. Create the app.
+   5. On the app's page, copy the **Client ID**.
+   6. Click **Generate a private key**. GitHub downloads a `.pem` file. Keep it somewhere safe outside the project folders.
+3. **Install the GitHub App on the site's repo**: on the app's page, **Install App** → your account → **Only select repositories** → the site's repo.
+4. **The site's code:**
+   1. `cms.config.ts`: add `github: { repo: 'owner/name', branch: 'main' }`, with the site's repo and its production branch.
+   2. `astro.config.mjs`: add the adapter, `adapter: netlify()` from `@astrojs/netlify`.
+   3. `package.json`: install Seamas from GitHub, not with `link:`, and add the build script `"build": "env -u CLERK_SECRET_KEY astro build"` (see below for why).
+   4. Run `pnpm install` so the lockfile pins the Seamas commit, and commit `package.json` and the lockfile.
+5. **Netlify** (the site's settings):
+   1. Build command: `pnpm build`. Publish directory: `dist`.
+   2. Environment variables:
+      - `PUBLIC_CLERK_PUBLISHABLE_KEY`: Clerk's publishable key.
+      - `CLERK_SECRET_KEY`: Clerk's secret key. Tick "Contains secret values" if Netlify offers it.
+      - `SEAMAS_GITHUB_CLIENT_ID`: the GitHub App's client ID.
+      - `SEAMAS_GITHUB_PRIVATE_KEY`: the whole `.pem` file, including the `-----BEGIN` and `-----END` lines. Tick "Contains secret values" if Netlify offers it.
+      - `SECRETS_SCAN_OMIT_KEYS`: `PUBLIC_CLERK_PUBLISHABLE_KEY`. That key is public on purpose, but Netlify's secrets scan doesn't know that.
+   3. Deploy. `/admin` should send you to Clerk's sign-in.
+
+Why the build script: Astro writes every private env var it sees at build time into the server code, and Clerk's code would get its secret key baked in. Without the key at build time, the functions still get it at runtime, where Clerk reads it from `process.env`. If the script is missing, Netlify's secrets scan fails the build.
 
 ### Collections
 
