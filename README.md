@@ -42,7 +42,7 @@ Do these once per site. The GitHub App part (step 2) is done only once for all s
       - `PUBLIC_CLERK_PUBLISHABLE_KEY`: Clerk's publishable key.
       - `CLERK_SECRET_KEY`: Clerk's secret key. Tick "Contains secret values" if Netlify offers it.
       - `SEAMAS_GITHUB_CLIENT_ID`: the GitHub App's client ID.
-      - `SEAMAS_GITHUB_PRIVATE_KEY`: the whole `.pem` file, including the `-----BEGIN` and `-----END` lines. Tick "Contains secret values" if Netlify offers it.
+      - `SEAMAS_GITHUB_PRIVATE_KEY_BASE64`: the `.pem` file, base64-encoded so it's one line (Netlify's field breaks the file's line breaks otherwise). In a terminal, `base64 -i <path to the .pem file> | pbcopy` copies it, ready to paste. Tick "Contains secret values" if Netlify offers it.
       - `SECRETS_SCAN_OMIT_KEYS`: `PUBLIC_CLERK_PUBLISHABLE_KEY`. That key is public on purpose, but Netlify's secrets scan doesn't know that.
    3. Deploy. `/admin` should send you to Clerk's sign-in.
 

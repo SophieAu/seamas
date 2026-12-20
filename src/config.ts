@@ -11,7 +11,7 @@ export const config = {
   configFile: 'cms.config.ts',
   draftBranchPrefix: 'cms/',
   githubClientIdEnv: 'SEAMAS_GITHUB_CLIENT_ID',
-  githubPrivateKeyEnv: 'SEAMAS_GITHUB_PRIVATE_KEY',
+  githubPrivateKeyBase64Env: 'SEAMAS_GITHUB_PRIVATE_KEY_BASE64',
   publishedKey: 'published',
   virtualConfigId: 'virtual:seamas/config',
   virtualPreviewsId: 'virtual:seamas/previews',

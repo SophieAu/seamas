@@ -26,6 +26,7 @@ export const storeFor = async (locals: App.Locals): Promise<FileStore> => {
     branch: `${config.draftBranchPrefix}${userId}`,
     author: { name: user?.fullName ?? email, email },
     clientId: secretEnv(config.githubClientIdEnv),
-    privateKey: secretEnv(config.githubPrivateKeyEnv),
+    // Base64, as one line, since env var fields can break the key's line breaks.
+    privateKey: Buffer.from(secretEnv(config.githubPrivateKeyBase64Env), 'base64').toString('utf8'),
   });
 };
