@@ -1,10 +1,13 @@
 ---
 import { previewComponents } from 'virtual:seamas/previews';
+import { isSignedIn, signedOutResponse } from '../auth';
 import { renderMarkdown } from '../markdown';
 import type { Entry } from '../types';
 import { collectionFromKey } from './api/collectionFromKey';
 
 type PreviewRequest = Entry & { collection: string };
+
+if (!isSignedIn(Astro.locals)) return signedOutResponse();
 
 const { collection: key, values, body }: PreviewRequest = await Astro.request.json();
 const collection = collectionFromKey(key);

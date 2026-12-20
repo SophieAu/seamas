@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
+import { runnerImport } from 'vite';
 import { config } from './config';
 import { storeFileChangeNotifier } from './fileWatcher';
 import { storeMarkdownRenderer } from './markdown';
@@ -9,27 +10,17 @@ import type { SeamasConfig } from './types';
 const RESOLVED_VIRTUAL_CONFIG_ID = `\0${config.virtualConfigId}`;
 const RESOLVED_VIRTUAL_PREVIEWS_ID = `\0${config.virtualPreviewsId}`;
 
-type DevServer = Parameters<
-  NonNullable<AstroIntegration['hooks']['astro:server:setup']>
->[0]['server'];
-
 const routes = [
   { pattern: config.adminPath, entrypoint: './routes/admin.astro' },
   { pattern: config.apiPaths.entries, entrypoint: './routes/api/entries.ts' },
   { pattern: config.apiPaths.entry, entrypoint: './routes/api/entry.ts' },
+  { pattern: config.apiPaths.preview, entrypoint: './routes/preview.astro' },
   { pattern: config.apiPaths.media, entrypoint: './routes/api/media.ts' },
   { pattern: config.apiPaths.recent, entrypoint: './routes/api/recent.ts' },
   { pattern: config.apiPaths.references, entrypoint: './routes/api/references.ts' },
 ];
 
-// The preview page imports views through the dev server, so it only exists in local mode for now.
-const localModeRoutes = [
-  { pattern: config.apiPaths.preview, entrypoint: './routes/preview.astro' },
-];
-
 export const seamas = (): AstroIntegration => {
-  let devServer: DevServer | undefined;
-
   return {
     name: 'seamas',
     hooks: {
@@ -48,9 +39,15 @@ export const seamas = (): AstroIntegration => {
         const seamasRoot = fileURLToPath(new URL('..', import.meta.url));
 
         // Direct imports, so the dev server adds the CSS of every component a view uses.
+        // `runnerImport` is experimental in Vite, but it loads the TypeScript config both in
+        // `astro dev` and in a build, where there's no dev server.
         const previewsModule = async () => {
-          if (!devServer) throw new Error('Seamas previews need the dev server.');
-          const cmsConfig: SeamasConfig = (await devServer.ssrLoadModule(configPath)).default;
+          const cmsConfig = (
+            await runnerImport<{ default: SeamasConfig }>(configPath, {
+              root: siteRoot,
+              configFile: false,
+            })
+          ).module.default;
           const previews = Object.entries(cmsConfig.collections).flatMap(([key, collection]) =>
             collection.preview ? [{ key, path: join(siteRoot, collection.preview.component) }] : [],
           );
@@ -93,7 +90,7 @@ export const seamas = (): AstroIntegration => {
             ],
           },
         });
-        for (const route of isLocalMode ? [...routes, ...localModeRoutes] : routes) {
+        for (const route of routes) {
           injectRoute({
             pattern: route.pattern,
             entrypoint: new URL(route.entrypoint, import.meta.url),
@@ -107,7 +104,6 @@ export const seamas = (): AstroIntegration => {
           });
       },
       'astro:server:setup': ({ server }) => {
-        devServer = server;
         storeFileChangeNotifier((change, path) => server.watcher.emit(change, path));
       },
       'astro:config:done': async ({ config: astroConfig }) => {

@@ -4,7 +4,7 @@ A small CMS for my Astro sites. It adds an editor at `/admin` with a live previe
 
 Local mode: while a site runs `astro dev`, Seamas reads and writes the site's files directly, with no sign-in and no git.
 
-On the built site, `/admin` and `/admin/api/*` are on-demand routes behind a Clerk sign-in, and content is read from and saved to the site's GitHub repo through a GitHub App. Seamas adds Clerk's middleware for its own routes only and loads Clerk in the browser on `/admin` only, so the site's public pages never load it. The sidebar has a Sign out button, online only. Setup: see "Putting a site online" below. The preview isn't online yet.
+On the built site, `/admin` and `/admin/api/*` are on-demand routes behind a Clerk sign-in, and content is read from and saved to the site's GitHub repo through a GitHub App. Seamas adds Clerk's middleware for its own routes only and loads Clerk in the browser on `/admin` only, so the site's public pages never load it. The sidebar has a Sign out button, online only. Setup: see "Putting a site online" below. Online, the preview renders markdown bodies with Astro's default settings (see "Experimental and internal APIs"), and images that aren't published yet don't show in it.
 
 ## Using it in a site
 
@@ -65,6 +65,14 @@ The form is built from the Zod schema. `.meta({ widget: 'markdown' })` and `.met
 ### Media
 
 Uploads go into `mediaDir` under their original name, slugified, with a number added if the name is taken. The Media screen shows every file there and which entries use it (any entry whose file mentions the image's path), and only lets you delete a file nothing uses. The image box can upload a new file or pick one from the same list.
+
+## Experimental and internal APIs
+
+Seamas uses these, each in one place. An update to the package can break them, so check the editor after updating that package.
+
+- **Vite's `runnerImport`** (marked experimental), in `src/integration.ts`: loads `cms.config.ts` to find the preview views, in `astro dev` and in a build.
+- **Clerk's `@clerk/astro/internal`** (an internal entry point), in `src/routes/admin.astro`: `runInjectionScript` loads Clerk in the browser on `/admin` only. Clerk's documented integration would load it on every page of the site.
+- **`satteri().createRenderer()`** from `@astrojs/markdown-satteri`, in `src/markdown.ts`: `satteri()` is public, but `createRenderer` is normally called by Astro itself. Online, Seamas calls it to render markdown bodies in the preview, because the site's own renderer only exists while Astro runs. So the online preview uses Astro's default markdown settings, ignores any `markdown` options in the site's `astro.config`, and may leave code blocks without syntax highlighting.
 
 ## Working on it
 
