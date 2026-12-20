@@ -1,0 +1,23 @@
+---
+import { previewComponents } from 'virtual:seamas/previews';
+import { renderMarkdown } from '../markdown';
+import type { Entry } from '../types';
+import { collectionFromKey } from './api/collectionFromKey';
+
+type PreviewRequest = Entry & { collection: string };
+
+const { collection: key, values, body }: PreviewRequest = await Astro.request.json();
+const collection = collectionFromKey(key);
+const View = previewComponents[key];
+if (!collection.preview || !View) return new Response(null, { status: 404 });
+
+const parsed = collection.schema.safeParse(values);
+if (!parsed.success) return new Response(null, { status: 422 });
+
+const props = collection.preview.props({
+  data: parsed.data as never,
+  html: await renderMarkdown(body),
+});
+---
+
+<View {...props} />

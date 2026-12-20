@@ -1,0 +1,76 @@
+---
+import AdminApp from '../admin/AdminApp.svelte';
+import { strings } from '../strings';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{strings.pageTitle}</title>
+  </head>
+  <body>
+    <AdminApp client:only="svelte" />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --color-text: #1f2328;
+    --color-text-muted: #59636e;
+    --color-background: #ffffff;
+    --color-surface: #f6f8fa;
+    --color-border: #d1d9e0;
+    --color-accent: #1f6feb;
+    --color-accent-text: #ffffff;
+    --color-error: #d1242f;
+    --font-body: system-ui, sans-serif;
+    --font-mono: ui-monospace, monospace;
+    --space-xs: 0.25rem;
+    --space-s: 0.5rem;
+    --space-m: 1rem;
+    --space-l: 1.5rem;
+    --radius: 0.375rem;
+    --sidebar-width: 14rem;
+    --form-width: 28rem;
+    --thumbnail-size: 6rem;
+    --media-card-width: 10rem;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-background);
+  }
+
+  button {
+    font: inherit;
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    width: 100%;
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  textarea {
+    font-family: var(--font-mono);
+  }
+</style>
