@@ -85,6 +85,15 @@ export interface EntrySummary {
   isDraft: boolean;
 }
 
+export type PublishOutcome = 'published' | 'unchanged' | 'conflict';
+
+// A file the editor changed since the last Publish, with its entry if it is one that still exists.
+export interface UnpublishedChange {
+  path: string;
+  isDeleted: boolean;
+  entry?: EntrySummary;
+}
+
 export interface EntryFile {
   summary: EntrySummary;
   markdown: string;

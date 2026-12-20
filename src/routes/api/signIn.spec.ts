@@ -3,10 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as entries from './entries';
 import * as entry from './entry';
 import * as media from './media';
+import * as publish from './publish';
 import * as recent from './recent';
 import * as references from './references';
+import * as unpublished from './unpublished';
 
-const routes = { entries, entry, media, recent, references };
+const routes = { entries, entry, media, publish, recent, references, unpublished };
 
 const handlers = Object.entries(routes).flatMap(([name, route]) =>
   Object.entries(route as Record<string, APIRoute>).map(([method, handler]) => ({

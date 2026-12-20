@@ -21,6 +21,14 @@ export const strings = {
     viewSite: 'View the live site',
     recent: 'Recently edited',
     noRecent: 'Nothing edited yet.',
+    unpublished: 'Unpublished changes',
+    noUnpublished: 'Everything is published.',
+    deleted: 'Deleted',
+    publish: 'Publish',
+    publishing: 'Publishing…',
+    published: 'Published. The live site updates once it has rebuilt.',
+    publishConflict: (branch: string) =>
+      `Your changes clash with changes made to the live site since. Nothing was published. Merge the branch “${branch}” into the live branch by hand in git.`,
   },
   entries: {
     create: 'New entry',

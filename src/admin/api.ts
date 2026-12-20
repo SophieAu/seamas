@@ -1,5 +1,5 @@
 import { config } from '../config';
-import type { Entry, EntrySummary, MediaFile } from '../types';
+import type { Entry, EntrySummary, MediaFile, PublishOutcome, UnpublishedChange } from '../types';
 
 type SaveResponse = { id: string } | { errors: Record<string, string> };
 
@@ -12,6 +12,14 @@ export const fetchEntries = (collection: string) =>
   jsonFrom<EntrySummary[]>(fetch(`${config.apiPaths.entries}?${queryFor(collection)}`));
 
 export const fetchRecentEntries = () => jsonFrom<EntrySummary[]>(fetch(config.apiPaths.recent));
+
+export const fetchUnpublishedChanges = () =>
+  jsonFrom<UnpublishedChange[]>(fetch(config.apiPaths.unpublished));
+
+export const publish = () =>
+  jsonFrom<{ outcome: PublishOutcome; branch: string }>(
+    fetch(config.apiPaths.publish, { method: 'POST' }),
+  );
 
 export const fetchEntry = (collection: string, id?: string) =>
   jsonFrom<Entry>(fetch(`${config.apiPaths.entry}?${queryFor(collection, id)}`));

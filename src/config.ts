@@ -7,6 +7,8 @@ export const config = {
     media: '/admin/api/media',
     recent: '/admin/api/recent',
     references: '/admin/api/references',
+    unpublished: '/admin/api/unpublished',
+    publish: '/admin/api/publish',
   },
   configFile: 'cms.config.ts',
   draftBranchPrefix: 'cms/',

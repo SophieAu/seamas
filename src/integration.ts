@@ -18,6 +18,8 @@ const routes = [
   { pattern: config.apiPaths.media, entrypoint: './routes/api/media.ts' },
   { pattern: config.apiPaths.recent, entrypoint: './routes/api/recent.ts' },
   { pattern: config.apiPaths.references, entrypoint: './routes/api/references.ts' },
+  { pattern: config.apiPaths.unpublished, entrypoint: './routes/api/unpublished.ts' },
+  { pattern: config.apiPaths.publish, entrypoint: './routes/api/publish.ts' },
 ];
 
 export const seamas = (): AstroIntegration => {

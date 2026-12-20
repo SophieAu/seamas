@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { deleteMedia, renameEntry, saveMedia, writeEntry } from './content';
+import { deleteMedia, listUnpublishedChanges, renameEntry, saveMedia, writeEntry } from './content';
 import type { FileChange, FileStore } from './fileStore';
 import type { ListCollection, SeamasConfig } from './types';
 
@@ -91,6 +91,37 @@ describe('renameEntry', () => {
 
     expect(await renameEntry(store, seamasConfig, 'posts', 'hello', 'taken')).toBe(false);
     expect(commits).toEqual([]);
+  });
+});
+
+describe('listUnpublishedChanges', () => {
+  it('shows changed entries by their entry, and deleted entries and other files by path', async () => {
+    const { store } = memoryStore({
+      'content/posts/hello.md': '---\ntitle: Hello\n---\n',
+      'content/home.md': '---\nhero: Hi\nfeatured: hello\n---\n',
+    });
+
+    const changes = await listUnpublishedChanges(store, seamasConfig, [
+      { path: 'content/posts/hello.md', isDeleted: false },
+      { path: 'content/home.md', isDeleted: false },
+      { path: 'content/posts/old.md', isDeleted: true },
+      { path: 'public/images/ship.jpg', isDeleted: false },
+    ]);
+
+    expect(changes).toEqual([
+      {
+        path: 'content/posts/hello.md',
+        isDeleted: false,
+        entry: { collection: 'posts', id: 'hello', title: 'Hello', modified: 0, isDraft: false },
+      },
+      {
+        path: 'content/home.md',
+        isDeleted: false,
+        entry: { collection: 'home', id: '', title: 'Home', modified: 0, isDraft: false },
+      },
+      { path: 'content/posts/old.md', isDeleted: true },
+      { path: 'public/images/ship.jpg', isDeleted: false },
+    ]);
   });
 });
 

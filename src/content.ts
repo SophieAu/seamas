@@ -1,12 +1,21 @@
 import { basename, extname } from 'node:path';
 import { config } from './config';
+import type { ChangedFile } from './draftBranch';
 import { fieldsFromSchema } from './fields';
 import { freeName, idFromSlugTemplate, idFromTime, slugify } from './fileNames';
 import type { FileChange, FileStore } from './fileStore';
 import { entryFromMarkdown, markdownFromEntry } from './markdownFile';
 import { entriesUsing } from './mediaUsage';
 import { doesReference, withReferenceRenamed } from './references';
-import type { Collection, Entry, EntryFile, EntrySummary, MediaFile, SeamasConfig } from './types';
+import type {
+  Collection,
+  Entry,
+  EntryFile,
+  EntrySummary,
+  MediaFile,
+  SeamasConfig,
+  UnpublishedChange,
+} from './types';
 
 const MARKDOWN_EXTENSION = '.md';
 const ID_REGEX = /^[\w-]+$/;
@@ -215,6 +224,34 @@ export const renameEntry = async (
   );
   return true;
 };
+
+const entryIdOf = (collection: Collection, path: string) => {
+  if (collection.kind === 'singleton') return path === collection.file ? '' : undefined;
+  if (!path.startsWith(`${collection.folder}/`) || extname(path) !== MARKDOWN_EXTENSION) return;
+  const id = path.slice(collection.folder.length + 1, -MARKDOWN_EXTENSION.length);
+  return ID_REGEX.test(id) ? id : undefined;
+};
+
+const unpublishedChangeOf = async (
+  store: FileStore,
+  seamasConfig: SeamasConfig,
+  { path, isDeleted }: ChangedFile,
+): Promise<UnpublishedChange> => {
+  if (isDeleted) return { path, isDeleted };
+  for (const [key, collection] of Object.entries(seamasConfig.collections)) {
+    const id = entryIdOf(collection, path);
+    if (id === undefined) continue;
+    const { summary } = await readEntryFile(store, key, collection, id);
+    return { path, isDeleted, entry: summary };
+  }
+  return { path, isDeleted };
+};
+
+export const listUnpublishedChanges = (
+  store: FileStore,
+  seamasConfig: SeamasConfig,
+  changedFiles: ChangedFile[],
+) => Promise.all(changedFiles.map(file => unpublishedChangeOf(store, seamasConfig, file)));
 
 const mediaPathOf = (seamasConfig: SeamasConfig, name: string) =>
   `${seamasConfig.publicPath}/${name}`;
